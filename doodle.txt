@@ -1,0 +1,48 @@
+select metadat$filename,metadata$file_row_number,t.$1,t.$2...from @external_stage_table(file_format => csv)t;
+
+alter table <tablename> set data_retention_time_period_days=90;
+
+merge table <tablename> using
+ (select * from emp)kk
+  on kk.emp_id = <tablename>.empid
+  when matched then update set <tablename>.empname = kk.empname
+  when not matched insert into (emp_id,empname) values (kk.empid,kk.empname);
+
+
+create or replace storage integartion <storage_integration_name>
+type = external_storage
+storage_provider =s3
+storage_aws_role_arn = xxx
+storage_allowed_location = "s3://<bucket_name>/*"
+
+create or replace file format <file_format_name>
+type=csv, field_delimiter=',' skip_header =1;
+
+
+create or replace stage <stagename>
+storage_integration = <storage integarion name>
+url ="s3://<bucketname>/<filename>
+file_format = <file_format_name>;
+
+create or replace storage integration st_integarion
+type = external_stage
+storage_provider=s3
+storage_aws_role_arn=xxx
+storage_allowed_location = "s3://but_1/*";
+
+desc st_integration;
+
+we will get the external_Id as well as User_ROLE_ARN ...copy these into IAM --> role(that we have created) under trust relation.
+
+once it storage integration is done we need to specify the file format
+Snowflake supports 6 types of file formats (csv/xml/orc/parquet/Json/avro)
+create or replace file format json_file_format
+type=json delimiter=',' skip_header=1;
+
+ONce you aredone with the file_format now loading into a table ...
+but before we need a stage table to upload our files
+hence we need to create a stage table.
+create or replace stage snowflakestage
+storage_integration = st_integration
+url ="s3://bucktname/emkp1.csv
+file_format = json_file_format;
