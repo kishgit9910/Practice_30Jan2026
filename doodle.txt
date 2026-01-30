@@ -1,6 +1,6 @@
 select metadat$filename,metadata$file_row_number,t.$1,t.$2...from @external_stage_table(file_format => csv)t;
 
-alter table <tablename> set data_retention_time_period_days=90;
+alter table <tablename> set data_retention_time_period_days=90; //data retention
 
 merge table <tablename> using
  (select * from emp)kk
